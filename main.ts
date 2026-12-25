@@ -28,6 +28,11 @@ const REENTRY_COOLDOWN = 0;
 const IDLE_W = 0.12;
 const MAX_SLIP_BPS = 400;
 const DUST = 25_000_000n;
+// Guard: the full basket must stay inside the 25% per-symbol weight cap
+// and under 100% equity in total, or the ladder sizing is misconfigured.
+if (WEIGHT > 0.25 || WEIGHT * NAMES > 1 || PROBE <= 0) {
+  throw new Error('ladder sizing guard');
+}
 
 const history = new Map<string, number[]>();
 const episode = new Map<string, { bar: number; exiting?: boolean }>();
